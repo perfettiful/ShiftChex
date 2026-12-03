@@ -1,5 +1,6 @@
 // domain classes, no imports from other folders
 const { addDays } = require("./format");
+const { STATES } = require("./swapStates");
 
 // employmentType is "fullTime" or "partTime". part timers have a weekly hour cap (R12)
 class Employee {
@@ -152,13 +153,22 @@ class SchedulePeriod {
 }
 
 // posted -> claimed -> approved or denied. posted can be withdrawn by whoever
-// posted it, and posted or claimed get cancelled if the week is unpublished
+// posted it, and posted or claimed get cancelled if the week is unpublished.
+// each status is a state object (swapStates.js) that knows which moves it allows
 class SwapRequest {
   constructor({ id, shiftId, postedBy, claimedBy = null, status = "posted", postedOn, decidedOn = null }) {
     Object.assign(this, { id, shiftId, postedBy, claimedBy, status, postedOn, decidedOn });
   }
+  get state() { return STATES[this.status]; }
   // still waiting on someone
-  isOpen() { return this.status === "posted" || this.status === "claimed"; }
+  isOpen() { return this.state.isOpen(); }
+  // null if the move is allowed right now, otherwise why not
+  refuses(move) { return this.state.refuses(move); }
+  claim(employeeId) { this.state.claim(this, employeeId); }
+  withdraw(on) { this.state.withdraw(this, on); }
+  approve(on) { this.state.approve(this, on); }
+  deny(on) { this.state.deny(this, on); }
+  cancel(on) { this.state.cancel(this, on); }
 }
 
 // returned by rules. severity is "blocking" or "warning". employeeId is who it's

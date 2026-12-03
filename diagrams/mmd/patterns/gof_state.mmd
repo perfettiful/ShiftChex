@@ -1,0 +1,55 @@
+---
+title: "GoF: State (SwapRequest)"
+---
+%% SwapRequest hands every move to its current state. a state that doesn't allow
+%% a move says why (refuses) or throws if it's forced. approved, denied, withdrawn
+%% and cancelled are all Closed objects, which allow nothing
+classDiagram
+    direction LR
+    class SwapController {
+        +claim(swapId, employeeId)
+        +withdraw(swapId, employeeId)
+        +decide(swapId, decision)
+    }
+    class ScheduleController {
+        +unpublish(periodId)
+    }
+    class SwapRequest {
+        status
+        state() SwapState
+        +refuses(move) String
+        +claim(employeeId)
+        +withdraw(on)
+        +approve(on)
+        +deny(on)
+        +cancel(on)
+    }
+    class SwapState {
+        <<abstract>>
+        name
+        +isOpen() Boolean
+        +refuses(move) String
+        +claim(swap, employeeId)
+        +withdraw(swap, on)
+        +approve(swap, on)
+        +deny(swap, on)
+        +cancel(swap, on)
+    }
+    class Posted {
+        +claim(swap, employeeId)
+        +withdraw(swap, on)
+        +cancel(swap, on)
+    }
+    class Claimed {
+        +approve(swap, on)
+        +deny(swap, on)
+        +cancel(swap, on)
+    }
+    class Closed
+
+    SwapController --> SwapRequest
+    ScheduleController --> SwapRequest : cancel open swaps
+    SwapRequest --> "1" SwapState : state
+    SwapState <|-- Posted
+    SwapState <|-- Claimed
+    SwapState <|-- Closed

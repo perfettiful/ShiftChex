@@ -101,14 +101,16 @@ step needs Chrome. Without it the diagram still renders, with a small gap.
 |---|---|---|
 | Strategy + Composite | the rule classes | [gof_rules.mmd](mmd/patterns/gof_rules.mmd) |
 | **E2** Factory | the rule tree `RuleFactory` builds | [gof_rule_tree.mmd](mmd/patterns/gof_rule_tree.mmd) |
-| **E2** Observer | `EventBus` and `observers.js`, notices and the audit log | [gof_observer.mmd](mmd/patterns/gof_observer.mmd) |
+| **E2** Observer | `EventBus` and `observers.js`, notices (through `Notifier` since E3) and the audit log | [gof_observer.mmd](mmd/patterns/gof_observer.mmd) |
 | **E2** Adapter | `SqliteRepository` | [gof_adapter.mmd](mmd/patterns/gof_adapter.mmd) |
 | **E2** Facade | `RuleEngine` | [gof_facade.mmd](mmd/patterns/gof_facade.mmd) |
+| **E3** State | `SwapRequest` and the state objects in `swapStates.js` | [gof_state.mmd](mmd/patterns/gof_state.mmd) |
 
 Singleton was considered for the rule engine and turned down, so it has no diagram.
 
 ![Strategy and Composite](images/patterns/gof_rules.png)
 ![Observer](images/patterns/gof_observer.png)
+![State](images/patterns/gof_state.png)
 
 ## behavior/
 

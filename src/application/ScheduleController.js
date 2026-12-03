@@ -88,7 +88,7 @@ class ScheduleController {
     period.status = "draft";
     period.publishedOn = null;
     period.shifts.forEach((s) => { s.status = "draft"; });
-    cancelled.forEach((sw) => { sw.status = "cancelled"; sw.decidedOn = this.repo.today(); });
+    cancelled.forEach((sw) => sw.cancel(this.repo.today()));
     this.repo.transaction(() => {
       cancelled.forEach((sw) => this.repo.saveSwap(sw));
       this.repo.savePeriod(period);

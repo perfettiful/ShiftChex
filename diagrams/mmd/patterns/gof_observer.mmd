@@ -2,7 +2,9 @@
 title: "GoF: Observer (what happens after the fact)"
 ---
 %% the controllers only emit an event. who listens is set up once in
-%% observers.js, so adding something to "on publish" never touches the controller
+%% observers.js, so adding something to "on publish" never touches the controller.
+%% notices go through the Notifier interface, so how people get told can change
+%% without touching the observers
 classDiagram
     direction LR
     class ScheduleController {
@@ -36,6 +38,13 @@ classDiagram
         on timeoff.decided
         on shift.overridden
     }
+    class Notifier {
+        <<interface>>
+        +notify(employeeId, text)
+    }
+    class InAppNotifier {
+        +notify(employeeId, text)
+    }
     class SqliteRepository {
         +addNotice(notice)
         +addAudit(entry)
@@ -45,5 +54,7 @@ classDiagram
     SwapController --> EventBus : emit
     EventBus --> "*" NotifyStaff : calls
     EventBus --> "*" AuditLog : calls
-    NotifyStaff --> SqliteRepository : addNotice
+    NotifyStaff --> Notifier : notify
+    Notifier <|.. InAppNotifier
+    InAppNotifier --> SqliteRepository : addNotice
     AuditLog --> SqliteRepository : addAudit

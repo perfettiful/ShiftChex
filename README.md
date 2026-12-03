@@ -70,7 +70,7 @@ runs once. To change the schema add a new one, don't edit one that already ran.
 npm test
 ```
 
-184 tests using Node's built in test runner. They use in memory databases (a
+192 tests using Node's built in test runner. They use in memory databases (a
 few use a temp file), so they never touch `data/shiftchex.db`.
 
 | File | Covers |
@@ -85,6 +85,8 @@ few use a temp file), so they never touch `data/shiftchex.db`.
 | `repository.test.js` | migrations, reads, writes, reset |
 | `session.test.js` | signing in, permissions, the API end to end |
 | `server.test.js` | bad requests, file serving, cookies, a locked database |
+| `swapStates.test.js` | the State pattern on swaps: which moves each status allows |
+| `services.test.js` | password hashing, and swapping in a different notifier |
 
 ## Deploying
 
