@@ -229,6 +229,11 @@ budget by day and role, everyone's hours (over 40 red, 36 and up amber),
 certs that are a problem or come due in the next 30 days, overrides, and the
 activity log. Print gives you just the report.
 
+Three charts sit at the top: labor cost by day against an even share of the
+budget, shifts filled and open by day, and everyone's hours with a tick at
+their limit. They're plain SVG drawn in `charts.js`, so there's still nothing
+to install.
+
 ## Use cases
 
 | Use case | Status |
