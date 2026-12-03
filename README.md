@@ -62,6 +62,7 @@ runs once. To change the schema add a new one, don't edit one that already ran.
 | `003_add_login.sql` | accounts and sessions for signing in |
 | `004_add_notice_date.sql` | notices get a date |
 | `005_keep_swap_history.sql` | withdrawn and cancelled swaps stay on record |
+| `006_add_employment_type.sql` | full time or part time, for the part-time hours cap (R12) |
 
 ## Tests
 
@@ -69,7 +70,7 @@ runs once. To change the schema add a new one, don't edit one that already ran.
 npm test
 ```
 
-173 tests using Node's built in test runner. They use in memory databases (a
+184 tests using Node's built in test runner. They use in memory databases (a
 few use a temp file), so they never touch `data/shiftchex.db`.
 
 | File | Covers |

@@ -1,0 +1,36 @@
+---
+title: Deployment (Elaboration 3)
+config:
+  flowchart:
+    wrappingWidth: 320
+---
+%% where the pieces run, as opposed to packages.mmd, which is how the code is
+%% organized. mermaid has no deployment diagram, so nodes are subgraphs
+%% labelled with their UML stereotype
+flowchart LR
+    subgraph Client["«device» phone or computer"]
+        B["«execution environment»<br/>web browser"]
+    end
+    subgraph CF["«node» Cloudflare DNS"]
+        D["shiftchex.work<br/>CNAME, DNS only"]
+    end
+    subgraph DO["«node» DigitalOcean App Platform"]
+        subgraph C["«container» shiftchex image"]
+            N["«execution environment»<br/>Node 22"]
+            A["«artifact»<br/>src/ui/server.js<br/>and the app"]
+            F[("«artifact»<br/>shiftchex.db")]
+        end
+    end
+    subgraph GH["«node» GitHub"]
+        G["perfettiful/ShiftChex<br/>main branch"]
+        W["«execution environment»<br/>Actions: ci-cd.yml"]
+    end
+    REG["«node» DigitalOcean<br/>container registry"]
+
+    B -- "HTTPS" --> D
+    D --> A
+    N --- A
+    A -- "node:sqlite" --> F
+    G -- "push" --> W
+    W -- "tests pass:<br/>build and push image" --> REG
+    REG -- "deploy" --> C

@@ -1,0 +1,37 @@
+---
+title: "Activity: Request and Decide Time Off (UC-02, UC-10)"
+config:
+  layout: elk
+---
+%% mermaid has no activity diagram, so each subgraph is a swimlane.
+%% small dot = start, ringed dot = end
+flowchart LR
+    subgraph Employee["Employee"]
+        direction TB
+        start@{ shape: sm-circ }
+        A1["Pick the dates<br/>and a reason"]
+        A2["See the decision<br/>in their notices"]
+        stop@{ shape: fr-circ }
+    end
+    subgraph ShiftChex["ShiftChex"]
+        direction TB
+        S1["Check the dates"]
+        D1{"Valid, and not<br/>asked for already?"}
+        S2["Show what's wrong"]
+        S3["Save it as pending"]
+        S4["List it with any shifts<br/>they're already on"]
+        S5["Mark it approved.<br/>Those dates are now<br/>a hard block (R2)"]
+        S6["Mark it denied"]
+        S7["Send a notice,<br/>write the audit"]
+    end
+    subgraph Manager["Manager"]
+        direction TB
+        M1["Open Approvals"]
+        D2{"Approve?"}
+    end
+    start --> A1 --> S1 --> D1
+    D1 -- no --> S2 --> A1
+    D1 -- yes --> S3 --> S4 --> M1 --> D2
+    D2 -- yes --> S5 --> S7
+    D2 -- no --> S6 --> S7
+    S7 --> A2 --> stop
