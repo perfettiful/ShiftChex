@@ -1,0 +1,119 @@
+---
+title: Domain Model, Refined (Elaboration 3)
+config:
+  layout: dagre
+---
+%% conceptual classes only, so no methods.
+%% elab 3 refinements (Larman ch 32):
+%%   generalization  StaffMember and Request are abstract superclasses
+%%   composition     a Shift can't exist without its SchedulePeriod,
+%%                   Availability can't exist without its Employee
+%%   assoc. classes  Qualification (many-many), CertRequirement (many-many),
+%%                   Assignment (many-1). mermaid can't hang a class off a line,
+%%                   so each association runs through a hidden class (J1 to J3)
+%%                   and the association class hangs off that, dashed.
+%%                   scripts/bridge-junctions.js joins the line back up
+%%   derived         /age and /hours are worked out, not stored
+%%   time interval   Certificate is valid from issuedOn to expiresOn
+classDiagram
+    direction LR
+
+    class StaffMember {
+        <<abstract>>
+        name
+    }
+    class Manager
+    class Employee {
+        dateOfBirth
+        hireDate
+        employmentType
+        /age
+    }
+    class Request {
+        <<abstract>>
+        status
+        submittedOn
+        decidedOn
+    }
+    class TimeOffRequest {
+        startDate
+        endDate
+        reason
+    }
+    class SwapRequest
+    class SchedulePeriod {
+        startDate
+        endDate
+        status
+        budget
+    }
+    class Shift {
+        date
+        startTime
+        endTime
+        duties
+        /hours
+    }
+    class Role {
+        name
+    }
+    class CertType {
+        name
+        graceDays
+        renewYears
+    }
+    class Certificate {
+        issuedOn
+        expiresOn
+    }
+    class Availability {
+        weekday
+        startTime
+        endTime
+        effectiveFrom
+    }
+    class Qualification {
+        hourlyRate
+    }
+    class CertRequirement {
+        onlyIfDuty
+    }
+    class Assignment {
+        overrideReason
+    }
+    class J1["&nbsp;"]
+    class J2["&nbsp;"]
+    class J3["&nbsp;"]
+
+    StaffMember <|-- Manager
+    StaffMember <|-- Employee
+    Request <|-- TimeOffRequest
+    Request <|-- SwapRequest
+
+    SchedulePeriod "1" *-- "*" Shift : contains
+    Employee "1" *-- "*" Availability : declares
+
+    Manager "1" -- "*" SchedulePeriod : publishes
+    Manager "1" -- "*" Request : decides
+    Employee "1" -- "*" Request : submits
+    SwapRequest "*" -- "1" Shift : trades
+    SwapRequest "*" -- "0..1" Employee : claimed by
+    Shift "*" -- "1" Role : needs
+    Employee "1" -- "*" Certificate : holds
+    Certificate "*" -- "1" CertType : of
+
+    Employee "*" -- J1 : trained as
+    J1 -- "*" Role
+    Qualification .. J1
+
+    Role "*" -- J2 : requires
+    J2 -- "*" CertType
+    CertRequirement .. J2
+
+    Shift "*" -- J3 : assigned to
+    J3 -- "0..1" Employee
+    Assignment .. J3
+
+    style J1 fill:none,stroke:none
+    style J2 fill:none,stroke:none
+    style J3 fill:none,stroke:none

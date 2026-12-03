@@ -43,7 +43,7 @@ function swapCard(p) {
       decideButtons(() => decideSwap(p.swapId, "approve"), () => decideSwap(p.swapId, "deny"), failed)),
     failed ? el("p", { class: "note" }, icon("blocked", { size: 14 }), el("span", {}, p.result.blocking[0].message))
       : warned ? el("p", { class: "hint" }, p.result.warnings[0].message)
-      : el("p", { class: "hint" }, "The rules ran again just now, since the schedule might have changed since the claim."));
+      : el("p", { class: "hint" }, "The rules ran again just now in case the schedule changed after the claim."));
 }
 
 function timeOffCard(t) {

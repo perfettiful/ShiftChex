@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const { DUTIES, Shift } = require("../domain");
-const { checkPassword } = require("../domain/password");
+const { checkPassword } = require("../services/password");
 
 // how long a sign in lasts
 const SESSION_SECONDS = 7 * 24 * 60 * 60;

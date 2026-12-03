@@ -1,0 +1,39 @@
+---
+title: "Activity: Build and Publish a Week (UC-06, UC-07, UC-08, UC-12)"
+config:
+  layout: dagre
+---
+%% mermaid has no activity diagram, so each subgraph is a swimlane.
+%% small dot = start, ringed dot = end
+flowchart LR
+    subgraph Manager["Manager"]
+        direction TB
+        start@{ shape: sm-circ }
+        M1["Open the draft week"]
+        M2["Put someone on a shift"]
+        M3["Fix it, or override<br/>R1 with a reason<br/>(UC-12)"]
+        D2{"Week done?"}
+        M4["Press Publish"]
+    end
+    subgraph ShiftChex["ShiftChex"]
+        direction TB
+        S1["Check the rules<br/>for that shift<br/>(UC-07)"]
+        D1{"Blocking?"}
+        S2["Check the whole week<br/>again (UC-07)"]
+        D3{"Anything<br/>blocking?"}
+        S3["Refuse, list what's<br/>still blocking"]
+        S4["Mark the week<br/>and its shifts<br/>published"]
+        S5["Notify each person,<br/>write the audit"]
+    end
+    subgraph Employees["Employees"]
+        direction TB
+        E1["See their shifts<br/>on My Schedule"]
+        stop@{ shape: fr-circ }
+    end
+    start --> M1 --> M2 --> S1 --> D1
+    D1 -- yes --> M3 --> S1
+    D1 -- no --> D2
+    D2 -- no --> M2
+    D2 -- yes --> M4 --> S2 --> D3
+    D3 -- yes --> S3 --> M3
+    D3 -- no --> S4 --> S5 --> E1 --> stop

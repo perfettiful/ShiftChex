@@ -466,6 +466,23 @@ html:has(body.site){scroll-behavior:smooth}
 }
 
 /* print the report without the app around it */
+/* charts on the report (charts.js) */
+.chart-card{padding:var(--s-3) var(--s-4)}
+svg.chart{display:block;width:100%;height:auto}
+svg.chart .c-bar{fill:var(--blue)}
+svg.chart .c-bar.warn{fill:#d9a23a}
+svg.chart .c-bar.bad{fill:var(--red)}
+svg.chart .c-grid{stroke:var(--line-2);stroke-width:1}
+svg.chart .c-axis{fill:var(--mut);font-size:11px}
+svg.chart .c-value{fill:var(--ink-2);font-size:11px;font-weight:600}
+svg.chart .c-target{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:5 4}
+svg.chart .c-limit{stroke:var(--ink);stroke-width:2}
+.chart-key{display:flex;gap:var(--s-4);flex-wrap:wrap;margin-top:var(--s-2)}
+.chart-key span{display:inline-flex;align-items:center;gap:6px}
+.chart-key .swatch{width:10px;height:10px;border-radius:2px;background:var(--blue)}
+.chart-key .swatch.warn{background:#d9a23a}
+.chart-key .swatch.bad{background:var(--red)}
+
 @media print{
   body{background:#fff}
   .bar,.actions,.week-picker,.toast,button{display:none !important}

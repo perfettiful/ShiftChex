@@ -1,0 +1,14 @@
+---
+title: "State Machine: SchedulePeriod (a week)"
+---
+stateDiagram-v2
+    direction LR
+    state "Draft<br/><i>assign, unassign, override</i>" as Draft
+    [*] --> Draft : week created
+    Draft --> Published : publish [nothing blocking]
+    Published --> Draft : unpublish / cancel open swaps
+    Published --> [*] : week ends
+    note right of Draft
+        publish is refused while any
+        blocking violation is open
+    end note

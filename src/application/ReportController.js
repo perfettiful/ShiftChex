@@ -6,7 +6,7 @@ const NEAR_OVERTIME = 0.9;
 // certs that run out or come due within this many days of today
 const CERT_WINDOW_DAYS = 30;
 
-// UC-11 View coverage and labor report. read only, it never changes anything.
+// UC-11 View coverage and labor report. read only
 // its own controller so the reporting doesn't pile onto ScheduleController (High Cohesion)
 class ReportController {
   constructor(repo) { this.repo = repo; }

@@ -52,7 +52,7 @@ npm run db:status    # which migrations ran, and row counts
 ```
 
 Migrations are the numbered `.sql` files in `src/persistence/migrations/`. Each
-runs once. To change the schema add a new one, don't edit one that already ran.
+runs once. To change the schema, add a new one. Don't edit one that already ran.
 `SHIFTCHEX_DB` points the app at a different file.
 
 | Migration | What it does |
@@ -62,6 +62,7 @@ runs once. To change the schema add a new one, don't edit one that already ran.
 | `003_add_login.sql` | accounts and sessions for signing in |
 | `004_add_notice_date.sql` | notices get a date |
 | `005_keep_swap_history.sql` | withdrawn and cancelled swaps stay on record |
+| `006_add_employment_type.sql` | full time or part time, for the part-time hours cap (R12) |
 
 ## Tests
 
@@ -69,7 +70,7 @@ runs once. To change the schema add a new one, don't edit one that already ran.
 npm test
 ```
 
-173 tests using Node's built in test runner. They use in memory databases (a
+192 tests using Node's built in test runner. They use in memory databases (a
 few use a temp file), so they never touch `data/shiftchex.db`.
 
 | File | Covers |
@@ -84,6 +85,8 @@ few use a temp file), so they never touch `data/shiftchex.db`.
 | `repository.test.js` | migrations, reads, writes, reset |
 | `session.test.js` | signing in, permissions, the API end to end |
 | `server.test.js` | bad requests, file serving, cookies, a locked database |
+| `swapStates.test.js` | the State pattern on swaps: which moves each status allows |
+| `services.test.js` | password hashing, and swapping in a different notifier |
 
 ## Deploying
 
@@ -125,7 +128,7 @@ Sign in with the "Demo account" dropdown, which fills in the username and
 password (`shiftchex` for everyone). Usernames look like `dana.park`, and the
 manager is `r.chen`. The server checks the session cookie on every request, so
 an employee can't publish, approve, or act as someone else. The manager has a
-Reset demo button in the top right, use it before you start. The arrows and
+Reset demo button in the top right. Use it before you start. The arrows and
 menu at the top of the Schedule, Report and People tabs switch weeks.
 
 ### 1. Rule checks (UC-06, UC-07)
@@ -137,8 +140,8 @@ panel updates every time you change someone in the grid.
 2. Put Marcus Okoye on Thursday's Bartender shift. His alcohol cert expired 9/30
    and renewals get no grace period, so R10 blocks him.
 3. Put Lena Haas on Thursday's Bartender shift instead. That works. Try her on
-   Friday: her card runs out 10/15 and the new one starts 10/17, and R10 checks
-   the shift date, not today.
+   Friday and R10 blocks it. Her card runs out 10/15 and the new one doesn't
+   start until 10/17, and R10 goes by the shift date, not today.
 4. Put Kai Obi on Friday's Server 5pm shift. He's 17, so R4 blocks it for
    curfew, and R10 says servers need an alcohol cert.
 5. Put Priya Shah on any Dishwasher shift. Her 30 days to get a Food Handler
@@ -175,11 +178,11 @@ and nobody with a Food Manager cert on Sunday night. Fill them in:
 - Ana Diaz on Sunday Cook
 - Mia Torres on Sunday lead 4pm (she has the Food Manager cert)
 
-Alex Morgan, Jamie Brooks, Casey Ward and Rosa Delgado are fill-ins: trained
-for several roles, every cert, open every day and on no roster. Any empty cell
-has at least one of them who passes, so they're the quick pick when you just
-want to show a shift getting filled (Alex or Rosa covers the Sunday lead and
-the Food Manager gap).
+Alex Morgan, Jamie Brooks, Casey Ward and Rosa Delgado are fill-ins. They're
+trained for several roles, hold every cert, are open every day and aren't on
+any roster. At least one of them passes for every empty cell, so they're the
+quick pick when you just want to show a shift getting filled (Alex or Rosa
+covers the Sunday lead and the Food Manager gap).
 
 Blocking goes to 0 and you can publish. The 4 warnings left don't stop it: R10
 for Jordan, R7 for Mia (42 hours) and Ana (48), and R9 because the week is 7
@@ -196,13 +199,13 @@ These are on this week, which is already published.
    Sam's already on Friday dinner.
 3. As Lena, Tom's Friday bar shift is open to her. Marcus's lapsed cert stops him.
 4. As the manager, open Approvals. Marcus taking Luis's Wednesday dish shift
-   passes. Ben's claim on Jordan's Wednesday lunch passed when he made it, but
-   his 10/7 day off was approved since, so the second check fails and Approve is
-   greyed out.
-5. As Dana, Take it back pulls her Thursday lunch off the board.
+   passes. Ben's claim on Jordan's Wednesday lunch passed when he made it. But
+   his 10/7 day off has been approved since then, so the second check fails and
+   Approve is greyed out.
+5. As Dana, click Take it back to pull her Thursday lunch off the board.
 6. As Jamie Brooks (a fill-in), both posted shifts are claimable.
 
-The board is split into folding groups: what you can claim, what you can't
+The board is split into collapsible groups: what you can claim, what you can't
 (every rule that's stopping you, not just the first), and what you posted.
 
 Unpublishing this week cancels its open swaps, and everyone involved gets a notice.
@@ -216,7 +219,7 @@ starting it 10/12 leaves this week alone.
 ### 6. Time off (UC-02, UC-10)
 
 1. As Tom, ask for 10/13 to 10/14. Pending requests can be cancelled.
-2. As the manager, it's in Approvals. Each request lists the shifts it lands on.
+2. As the manager, find it in Approvals. Each request lists the shifts it lands on.
 3. Approve it, and R2 blocks his Tuesday and Wednesday shifts. Tom gets a notice.
 
 ### 7. Coverage and labor report (UC-11)
@@ -225,6 +228,11 @@ The Report tab shows, for any week: open shifts by day, labor against the
 budget by day and role, everyone's hours (over 40 red, 36 and up amber),
 certs that are a problem or come due in the next 30 days, overrides, and the
 activity log. Print gives you just the report.
+
+Three charts sit at the top: labor cost by day against an even share of the
+budget, shifts filled and open by day, and everyone's hours with a tick at
+their limit. They're plain SVG drawn in `charts.js`, so there's still nothing
+to install.
 
 ## Use cases
 
@@ -299,10 +307,11 @@ qualification, R6 coverage, R7 overtime, R8 labor budget, R9 advance notice,
 R10 required certifications, R11 on-site certifications, R12 part-time hours.
 
 Everyone is full time or part time. Part timers can't go over
-`partTimeMaxHours` a week (32 for now, it's a setting since the number isn't
-final), and the report measures their hours against that instead of overtime.
+`partTimeMaxHours` a week, and the report measures their hours against that
+instead of overtime. The cap is 32 for now. It's a setting because the number
+isn't final.
 
-R7 to R9 only warn, the rest block publishing. R1 is the only one a manager can
+R7 to R9 only warn. The rest block publishing. R1 is the only one a manager can
 override. Thresholds (rest hours, curfew, overtime) are settings in the
 database. Which certs each role needs is in
 [docs/certifications.md](docs/certifications.md).
@@ -313,13 +322,14 @@ database. Which certs each role needs is in
   around a rule.
 - Swap claims are checked twice, when claimed and again when approved, since the
   schedule can change in between. Ben's claim in the demo shows it.
-- A claim or override is checked against the week before and after the change,
-  and only what's new for that person or the whole week counts against it.
+- A claim or override is checked by running the rules on the week before and
+  after the change. Only new problems count against it, and only ones about that
+  person or the week as a whole.
 - R3 also checks the published weeks either side, so closing Sunday and opening
   Monday is caught. Rest uses wall clock hours, so the time zone doesn't matter.
 - A published week can't be edited, only unpublished. Every change is saved
   together with the notices and audit entries it causes.
-- Employees only get published weeks and their own details. Sign ins last a week.
+- Employees only get published weeks and their own details. A sign-in lasts a week.
 
 ## Out of scope
 

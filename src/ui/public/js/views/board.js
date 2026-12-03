@@ -37,7 +37,7 @@ export function boardView() {
     head,
     el("div", { class: "accordion" },
       group("claimable", "You can claim", "ok", "pass", claimable,
-        claimable.length ? "You're available and qualified for these. The manager approves it after you claim."
+        claimable.length ? "You're available and qualified for these. After you claim one, the manager still has to approve it."
           : "Nothing you can take right now.",
         claimable.map(claimCard)),
       blocked.length ? group("blocked", "You can't claim", "blocked", "fail", blocked,
@@ -93,5 +93,5 @@ function mineCard(b) {
 }
 
 const claim = (swapId) => act("/api/claim", { swapId },
-  "Claimed. It's with the manager now, and the shift stays with whoever posted it until they decide.");
+  "Claimed. It's with the manager now. The shift stays with whoever posted it until the manager decides.");
 const withdraw = (swapId) => act("/api/withdraw-swap", { swapId }, "Taken off the swap board. It's still yours.");

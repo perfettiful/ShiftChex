@@ -1,0 +1,15 @@
+---
+title: "State Machine: TimeOffRequest"
+---
+stateDiagram-v2
+    direction LR
+    [*] --> Pending : request [dates valid, no overlap]
+    Pending --> Approved : approve
+    Pending --> Denied : deny
+    Pending --> [*] : employee takes it back
+    Approved --> [*]
+    Denied --> [*]
+    note right of Approved
+        those dates become a hard block (R2).
+        a manager can't override it
+    end note

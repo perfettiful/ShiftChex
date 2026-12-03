@@ -21,7 +21,7 @@ describe("report tests (UC-11)", () => {
       assert.equal(days.reduce((t, d) => t + d.shifts, 0), 79);
       assert.equal(days.reduce((t, d) => t + d.filled + d.open.length, 0), 79);
     });
-    test("leaving out the week gives the one being worked on, the first draft", () => {
+    test("with no week given, it reports on the first draft", () => {
       assert.equal(buildApp().report.coverage().period.id, "p2");
     });
     test("a week that doesn't exist is an error", () => {

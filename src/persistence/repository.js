@@ -2,7 +2,7 @@ const { Employee, Role, Qualification, CertType, Certificate, Availability,
         TimeOffRequest, Shift, SchedulePeriod, SwapRequest } = require("../domain");
 const { open, migrate, DEFAULT_FILE } = require("./db");
 const seed = require("./seed");
-const { hashPassword } = require("../domain/password");
+const { hashPassword } = require("../services/password");
 
 // child tables first so foreign keys don't complain
 const TABLES = ["notice", "audit_entry", "swap_request", "shift_duty", "shift", "schedule_period",

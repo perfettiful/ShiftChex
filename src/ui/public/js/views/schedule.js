@@ -27,7 +27,7 @@ export function scheduleView() {
   const days = Array.from({ length: 7 }, (_, i) => addDays(S.period.startDate, i));
   const open = new Set(S.shifts.map((s) => s.date));
   const blocks = blocksFrom(S.shifts);
-  // everything wrong with each shift, worst first, so the cell gets coloured
+  // everything wrong with each shift, worst first, so the cell gets colored
   const problems = new Map();
   [...S.result.blocking, ...S.result.warnings].forEach((v) => {
     if (!v.shiftId) return;

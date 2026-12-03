@@ -14,9 +14,9 @@ sequenceDiagram
     SC->>+RE: validate(period, repo)
     RE->>Repo: employeesById(), rolesById(), settings()
     RE->>Repo: shiftsBetween(day before, day after)
-    Note over RE,Repo: the days either side of the week,<br/>so R3 sees sunday night into monday
+    Note over RE,Repo: the days either side of the week,<br/>so R3 sees Sunday night into Monday
     RE->>+Root: check(ctx)
-    loop each rule, 11 in all
+    loop each rule, 12 in all
         Root->>R: check(ctx)
         R-->>Root: violations
     end

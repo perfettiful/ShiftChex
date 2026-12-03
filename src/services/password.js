@@ -1,7 +1,7 @@
 // password hashing for the demo logins. stored as "salt:hash", both hex
 const crypto = require("crypto");
 
-// low cost on purpose, every test builds a fresh database and seeds 18 accounts
+// low cost on purpose, every test builds a fresh database and seeds 22 accounts
 const COST = { N: 1024 };
 
 function hashPassword(password) {

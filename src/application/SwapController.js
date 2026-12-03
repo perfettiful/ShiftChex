@@ -32,8 +32,8 @@ class SwapController {
     const period = this.repo.periodOfShift(shiftId);
     const shift = period?.shifts.find((s) => s.id === shiftId);
     if (!shift) return { error: "No such shift." };
-    if (shift.employeeId !== employeeId) return { error: "That is not your shift." };
-    if (period.isDraft()) return { error: "This schedule has not been published yet." };
+    if (shift.employeeId !== employeeId) return { error: "That's not your shift." };
+    if (period.isDraft()) return { error: "That week hasn't been published yet." };
     if (shift.date < this.repo.today()) return { error: "That shift already happened." };
     if (this.repo.swaps().some((s) => s.shiftId === shiftId && s.isOpen())) {
       return { error: "That shift is already posted." };
@@ -52,12 +52,12 @@ class SwapController {
     const swap = this.repo.swaps().find((s) => s.id === swapId);
     if (!swap) return { error: "No such swap." };
     if (swap.postedBy !== employeeId) return { error: "You didn't post that one." };
-    if (swap.status !== "posted") return { error: "Someone already claimed it, so it's with the manager now." };
+    const refused = swap.refuses("withdraw");
+    if (refused) return { error: refused };
     const period = this.repo.periodOfShift(swap.shiftId);
     const shift = period.shifts.find((s) => s.id === swap.shiftId);
     shift.status = "published";
-    swap.status = "withdrawn";
-    swap.decidedOn = this.repo.today();
+    swap.withdraw(this.repo.today());
     this.repo.transaction(() => {
       this.repo.saveSwap(swap);
       this.repo.saveShift(shift);
@@ -70,7 +70,8 @@ class SwapController {
   claim(swapId, employeeId) {
     const swap = this.repo.swaps().find((s) => s.id === swapId);
     if (!swap) return { error: "No such swap." };
-    if (swap.status !== "posted") return { error: "Somebody else already claimed that one." };
+    const refused = swap.refuses("claim");
+    if (refused) return { error: refused };
     if (swap.postedBy === employeeId) return { error: "You posted that shift." };
     const period = this.repo.periodOfShift(swap.shiftId);
     const shift = period.shifts.find((s) => s.id === swap.shiftId);
@@ -80,8 +81,7 @@ class SwapController {
     if (result.blocking.length) {
       return { error: result.blocking[0].message, refused: true, result };
     }
-    swap.claimedBy = employeeId;
-    swap.status = "claimed";
+    swap.claim(employeeId);
     shift.status = "claimed";
     this.repo.transaction(() => { this.repo.saveSwap(swap); this.repo.saveShift(shift); });
     return { ok: true, result };
@@ -108,7 +108,7 @@ class SwapController {
   decide(swapId, decision) {
     if (decision !== "approve" && decision !== "deny") return { error: "Approve or deny?" };
     const swap = this.repo.swaps().find((s) => s.id === swapId);
-    if (!swap || swap.status !== "claimed") return { error: "Nothing to decide." };
+    if (!swap || swap.refuses("decide")) return { error: "Nothing to decide." };
     const period = this.repo.periodOfShift(swap.shiftId);
     const shift = period.shifts.find((s) => s.id === swap.shiftId);
 
@@ -116,15 +116,14 @@ class SwapController {
       if (shift.date < this.repo.today()) return { error: "That shift already happened. Deny it to clear it." };
       const result = this.engine.validateAssignment(shift, swap.claimedBy, period, this.repo);
       if (result.blocking.length) {
-        return { error: `Cannot approve. ${result.blocking[0].message}`, result };
+        return { error: `Can't approve. ${result.blocking[0].message}`, result };
       }
       shift.assign(swap.claimedBy);
-      swap.status = "approved";
+      swap.approve(this.repo.today());
     } else {
-      swap.status = "denied";
+      swap.deny(this.repo.today());
     }
     shift.status = "published";
-    swap.decidedOn = this.repo.today();
     // the notices and audit entry are saved with the decision, or not at all
     this.repo.transaction(() => {
       this.repo.saveShift(shift);

@@ -1,14 +1,14 @@
 const { notice, audit, shiftLabel } = require("../domain/messages");
 
 // Observer: everything that happens after the fact. the controllers only emit,
-// and adding something new on publish (or any other event) means adding a handler here
-function subscribe(events, repo) {
+// and adding something new on publish (or any other event) means adding a handler here.
+// notices go through the notifier, so this file doesn't care how people get told
+function subscribe(events, repo, notifier) {
   const today = () => repo.today();
   const name = (id) => repo.employeeName(id) || id;
   const roleName = (id) => repo.roleName(id) || id;
   const label = (shift) => shiftLabel(shift, roleName(shift.roleId));
-  const tell = (employeeId, text) =>
-    repo.addNotice({ id: repo.nextId("notice"), employeeId, text, createdOn: today() });
+  const tell = (employeeId, text) => notifier.notify(employeeId, text);
   const log = (what) => repo.addAudit({ at: today(), what });
   const peopleOn = (period) => new Set(period.shifts.filter((s) => s.isAssigned()).map((s) => s.employeeId));
 
