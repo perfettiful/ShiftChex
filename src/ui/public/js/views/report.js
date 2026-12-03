@@ -43,14 +43,13 @@ export function reportView() {
         `${R.certs.length - urgent} more due in the next ${R.certWindowDays} days`)),
 
     el("div", { class: "grid-2" },
-      section("Labor by day", `even share of the budget is ${money(R.labor.budget / 7)} a day`,
+      section("Labor by day", `${pct}% of the ${money(R.labor.budget)} budget`,
         el("div", { class: "card chart-card" }, laborByDay(R.days, R.labor.budget))),
       section("Shifts filled by day", open ? `${open} still open` : "every shift is covered",
         el("div", { class: "card chart-card" }, coverageByDay(R.days)))),
-    ...(R.hours.length ? [section("Hours by person", "the tick is each person's limit",
-      el("div", { class: "card chart-card" }, hoursByPerson(R.hours),
-        el("div", { class: "chart-key muted small" },
-          key("", "Fine"), key("warn", "Close to their limit"), key("bad", "Over"))))] : []),
+    ...(R.hours.length ? [section("Hours by person", `overtime after ${R.overtimeThreshold}` +
+      (R.partTimeMaxHours != null ? `, part time up to ${R.partTimeMaxHours}` : ""),
+      el("div", { class: "card chart-card" }, hoursByPerson(R.hours)))] : []),
 
     el("div", { class: "grid-2" },
       section("Open shifts by day", null, table(
@@ -105,9 +104,6 @@ export function reportView() {
       : el("div", { class: "card empty" }, icon("history"), "Nothing yet.")),
   ];
 }
-
-// a colored square and what it means, under a chart
-const key = (tone, label) => el("span", {}, el("i", { class: "swatch " + tone }), label);
 
 const stat = (glyph, label, value, tone, sub) => el("div", { class: "stat" },
   el("div", { class: "label" }, icon(glyph, { size: 14 }), label),
