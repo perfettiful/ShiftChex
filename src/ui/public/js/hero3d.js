@@ -1,4 +1,4 @@
-// the moving picture behind the landing page: two weeks of shift tiles, and a rule check
+// the animation behind the landing page: two weeks of shift tiles, and a rule check
 // sweeping across them. tiles turn green as it passes, a few flash red first and get fixed.
 // three.js comes from a CDN. if it can't load (offline, no WebGL) the hero keeps its plain background
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";

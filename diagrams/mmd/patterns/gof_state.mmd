@@ -2,8 +2,8 @@
 title: "GoF: State (SwapRequest)"
 ---
 %% SwapRequest hands every move to its current state. a state that doesn't allow
-%% a move says why (refuses) or throws if it's forced. approved, denied, withdrawn
-%% and cancelled are all Closed objects, which allow nothing
+%% a move says why through refuses(), or throws if the move is forced. approved,
+%% denied, withdrawn and cancelled are all Closed objects, which allow nothing
 classDiagram
     direction LR
     class SwapController {

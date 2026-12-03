@@ -32,8 +32,8 @@ class SwapController {
     const period = this.repo.periodOfShift(shiftId);
     const shift = period?.shifts.find((s) => s.id === shiftId);
     if (!shift) return { error: "No such shift." };
-    if (shift.employeeId !== employeeId) return { error: "That is not your shift." };
-    if (period.isDraft()) return { error: "This schedule has not been published yet." };
+    if (shift.employeeId !== employeeId) return { error: "That's not your shift." };
+    if (period.isDraft()) return { error: "That week hasn't been published yet." };
     if (shift.date < this.repo.today()) return { error: "That shift already happened." };
     if (this.repo.swaps().some((s) => s.shiftId === shiftId && s.isOpen())) {
       return { error: "That shift is already posted." };
@@ -116,7 +116,7 @@ class SwapController {
       if (shift.date < this.repo.today()) return { error: "That shift already happened. Deny it to clear it." };
       const result = this.engine.validateAssignment(shift, swap.claimedBy, period, this.repo);
       if (result.blocking.length) {
-        return { error: `Cannot approve. ${result.blocking[0].message}`, result };
+        return { error: `Can't approve. ${result.blocking[0].message}`, result };
       }
       shift.assign(swap.claimedBy);
       swap.approve(this.repo.today());

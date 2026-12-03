@@ -13,7 +13,7 @@ const APP_PATHS = new Set(["/login", "/schedule", "/approvals", "/report", "/peo
   "/my-schedule", "/availability", "/time-off", "/swap-board"]);
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
 const COOKIE = "shiftchex_session";
-// no request this app takes comes anywhere near this
+// 64KB. the app's own requests are nowhere near this
 const MAX_BODY = 64 * 1024;
 
 const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -45,7 +45,7 @@ async function inputFor(req, url) {
   const body = await readBody(req);
   let parsed;
   try { parsed = body ? JSON.parse(body) : {}; }
-  catch { throw httpError(400, "Bad JSON"); }
+  catch { throw httpError(400, "That isn't valid JSON."); }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw httpError(400, "Send a JSON object.");
   return parsed;
 }

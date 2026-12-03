@@ -1,7 +1,8 @@
 const { Shift } = require("../domain");
 
 // Controller for the manager's operations (UC-06, 07, 08, 10, 12). no periodId means the first
-// draft week. events fire inside the save, so their notices and audit entries go with it
+// draft week. events fire inside the save, so their notices and audit entries are saved with
+// it or not at all
 class ScheduleController {
   constructor(repo, engine, events) {
     this.repo = repo; this.engine = engine; this.events = events;
@@ -61,10 +62,10 @@ class ScheduleController {
   publish(periodId) {
     const period = this.period(periodId);
     if (!period) return { error: "No such week." };
-    if (!period.isDraft()) return { error: "Already published." };
+    if (!period.isDraft()) return { error: "That week is already published." };
     const result = this.engine.validate(period, this.repo);
     if (result.blocking.length) {
-      return { error: "Cannot publish while blocking violations are open.", result };
+      return { error: "Can't publish while anything is still blocking.", result };
     }
     period.status = "published";
     period.publishedOn = this.repo.today();

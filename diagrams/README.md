@@ -1,8 +1,7 @@
 # Diagrams
 
-The source for every diagram is a Mermaid file under `mmd/`, and the pictures
-under `images/` are generated from them, in the same folders. Don't edit the
-PNGs by hand.
+Every diagram is a Mermaid file under `mmd/`. The pictures in `images/` are
+generated from those and use the same folders. Don't edit the PNGs by hand.
 
 ```
 mmd/ and images/
@@ -17,7 +16,7 @@ mmd/ and images/
 ```
 npm run diagrams              # render everything
 npm run diagrams -- erd patterns/   # only paths that contain erd or patterns/
-DIAGRAM_SCALE=2 npm run diagrams    # smaller files. the default is 4x
+DIAGRAM_SCALE=2 npm run diagrams    # smaller files (the default is 4x)
 ```
 
 It runs mermaid-cli through `npx`, using Chrome if it's installed. Every diagram
@@ -27,7 +26,7 @@ instead of styling diagrams one at a time.
 Layout tips if you add one:
 - Keep it compact. Render it both ways (`TB` and `LR`, `elk` and `dagre`) and keep
   whichever is smaller and closest to a page shape. Wide trees usually do better
-  `LR` (the ERD, the rule tree, the cert check), and short labels keep the
+  as `LR` (the ERD, the rule tree, the cert check), and short labels keep the
   decision diamonds from ballooning.
 - Busy class, flow and ER diagrams usually look cleaner with `layout: elk` in the
   front matter (straight right-angle lines). The domain model looked better with
@@ -35,7 +34,7 @@ Layout tips if you add one:
 - Mermaid has no use case, activity or communication diagram, so those are
   flowcharts. Copy an existing one to keep the same conventions.
 
-Marked **E2** or **E3** if it was added in Elaboration 2 or 3.
+Diagrams marked **E2** or **E3** were added in Elaboration 2 or 3.
 
 ## requirements/
 
@@ -60,7 +59,7 @@ Marked **E2** or **E3** if it was added in Elaboration 2 or 3.
 | **E2** Data model (ER), every table from migrations 001 to 006 | [erd](mmd/models/erd.mmd) |
 | **E3** Domain model, refined: generalization, abstract classes, association classes, composition | [domain_refined](mmd/models/domain_refined.mmd) |
 
-The refined model has association classes, which mermaid can't draw on its own.
+The refined model has association classes, which Mermaid can't draw on its own.
 Each association runs through a hidden class (`J1`, `J2`, ...) and the association
 class hangs off it with a dashed line. `npm run diagrams` notices those, renders the
 diagram through SVG, and `scripts/bridge-junctions.js` joins the line back up. That

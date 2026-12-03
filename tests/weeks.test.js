@@ -181,7 +181,7 @@ describe("posting and withdrawing (UC-04)", () => {
   test("can't post a shift on the draft week", () => {
     const app = buildApp();
     const draftShift = app.repo.workingPeriod().shifts.find((s) => s.employeeId === "e1");
-    assert.match(app.swaps.post(draftShift.id, "e1").error, /not been published/);
+    assert.match(app.swaps.post(draftShift.id, "e1").error, /hasn't been published/);
   });
   test("can't post a shift that already happened", () => {
     const app = buildApp();
@@ -217,11 +217,11 @@ describe("posting and withdrawing (UC-04)", () => {
 });
 
 describe("approving and denying swaps (UC-09)", () => {
-  test("ben's claim passed when he made it, but his day off came through since", () => {
+  test("ben's claim passed when he made it, but his day off got approved after", () => {
     const app = buildApp();
     const ben = app.swaps.pending().find((p) => p.swap.id === "w6");
     assert.deepEqual(ruleIds(ben.result.blocking), ["R2"]);
-    assert.match(app.swaps.decide("w6", "approve").error, /^Cannot approve\. Ben Cole has approved time off/);
+    assert.match(app.swaps.decide("w6", "approve").error, /^Can't approve\. Ben Cole has approved time off/);
     assert.equal(app.repo.swaps().find((s) => s.id === "w6").status, "claimed");
   });
   test("approving moves the shift and tells both people", () => {

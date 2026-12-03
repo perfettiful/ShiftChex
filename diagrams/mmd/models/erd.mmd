@@ -5,7 +5,7 @@ config:
 ---
 %% every table from the migrations except the small bookkeeping ones
 %% (organization, setting, id_counter, schema_migrations). audit_entry stands on
-%% its own, the observers write plain sentences to it. the dashed line
+%% its own because the observers just write plain sentences to it. the dashed line
 %% has no foreign key behind it, so a demo reset doesn't sign anyone out
 erDiagram
     direction LR
